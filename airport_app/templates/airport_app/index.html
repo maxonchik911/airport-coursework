@@ -1,0 +1,15 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<h1>Система управления аэропортом</h1>
+<p>Добро пожаловать. Используйте меню слева для навигации.</p>
+
+<h2>Быстрые действия</h2>
+<ul>
+    <li><a href="{% url 'airport_list' %}">Список аэропортов</a></li>
+    <li><a href="{% url 'route_list' %}">Список маршрутов</a></li>
+    <li><a href="{% url 'route_create' %}">Добавить маршрут с пересадками</a></li>
+</ul>
+{% endblock %}

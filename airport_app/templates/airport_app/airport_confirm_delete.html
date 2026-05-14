@@ -1,0 +1,14 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Удаление аэропорта{% endblock %}
+
+{% block content %}
+<h1>Удаление аэропорта</h1>
+<p>Вы уверены, что хотите удалить аэропорт <strong>{{ airport.name }} ({{ airport.airport_code }})</strong>?</p>
+<p style="color: red;">Внимание: удалятся все связанные записи!</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a href="{% url 'airport_list' %}" class="btn">Отмена</a>
+</form>
+{% endblock %}

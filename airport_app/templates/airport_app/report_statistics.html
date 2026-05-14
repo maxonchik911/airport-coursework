@@ -1,0 +1,38 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Статистика по аэропортам{% endblock %}
+
+{% block content %}
+<h1>Статистика по аэропортам</h1>
+<p>Группировка по аэропортам вылета</p>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Аэропорт</th>
+            <th>Город</th>
+            <th>Количество маршрутов</th>
+            <th>Среднее время полёта (часы)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for airport in stats %}
+        <tr>
+            <td>{{ airport.airport_code }} - {{ airport.name }}</td>
+            <td>{{ airport.city }}</td>
+            <td>{{ airport.total_routes }}</td>
+            <td>{{ airport.avg_flight_hours|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+            <tr><td colspan="4">Нет данных</td></tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="2"><strong>ИТОГО:</strong></td>
+            <td><strong>{{ total_all_routes }}</strong></td>
+            <td><strong>{{ avg_all_hours|floatformat:2 }}</strong></td>
+        </tr>
+    </tfoot>
+</table>
+{% endblock %}

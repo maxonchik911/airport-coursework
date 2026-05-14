@@ -1,0 +1,77 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Персонал{% endblock %}
+
+{% block content %}
+<h1>Список сотрудников</h1>
+
+<div class="filters">
+    <form method="get">
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Аэропорт:</label>
+            <select name="airport">
+                <option value="">Все аэропорты</option>
+                {% for airport in airports %}
+                    <option value="{{ airport.airport_code }}" {% if airport_filter == airport.airport_code %}selected{% endif %}>
+                        {{ airport.airport_code }} - {{ airport.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Поиск по ФИО:</label>
+            <input type="text" name="search" placeholder="Иванов" value="{{ search }}">
+        </div>
+
+        <button type="submit" class="btn">Применить фильтр</button>
+        <a href="{% url 'staff_list' %}" class="btn btn-danger">Сбросить</a>
+    </form>
+</div>
+
+<a href="{% url 'staff_create' %}" class="add-btn">Добавить сотрудника</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Аэропорт</th>
+            <th>Должность</th>
+            <th>Экипаж</th>
+            <th>Служба</th>
+            <th>ИНН</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for staff in page_obj %}
+        <tr>
+            <td>{{ staff.full_name }}</td>
+            <td>{{ staff.airport.airport_code }} - {{ staff.airport.name }}</td>
+            <td>{{ staff.position.name|default:"-" }}</td>
+            <td>{{ staff.crew.name|default:"-" }}</td>
+            <td>{{ staff.service.name|default:"-" }}</td>
+            <td>{{ staff.person_inn }}</td>
+            <td>
+                <a href="{% url 'staff_edit' staff.id %}" class="btn btn-warning">Изменить</a>
+                <a href="{% url 'staff_delete' staff.id %}" class="btn btn-danger">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">Нет сотрудников</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1&airport={{ airport_filter }}&search={{ search }}">Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}&airport={{ airport_filter }}&search={{ search }}">Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&airport={{ airport_filter }}&search={{ search }}">Следующая</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}&airport={{ airport_filter }}&search={{ search }}">Последняя</a>
+    {% endif %}
+</div>
+{% endblock %}

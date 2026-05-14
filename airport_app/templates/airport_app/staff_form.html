@@ -1,0 +1,82 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}{% if staff %}Редактирование{% else %}Добавление{% endif %} сотрудника{% endblock %}
+
+{% block content %}
+<h1>{% if staff %}Редактирование{% else %}Добавление{% endif %} сотрудника</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Аэропорт:</label>
+        <select name="airport" required>
+            <option value="">-- Выберите --</option>
+            {% for airport in airports %}
+                <option value="{{ airport.id }}" {% if staff.airport.id == airport.id %}selected{% endif %}>
+                    {{ airport.airport_code }} - {{ airport.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">ФИО:</label>
+        <input type="text" name="full_name" value="{{ staff.full_name|default:'' }}" required>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">ИНН:</label>
+        <input type="text" name="person_inn" value="{{ staff.person_inn|default:'' }}" required>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Должность:</label>
+        <select name="position">
+            <option value="">-- Не указана --</option>
+            {% for position in positions %}
+                <option value="{{ position.id }}" {% if staff.position.id == position.id %}selected{% endif %}>
+                    {{ position.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Экипаж:</label>
+        <select name="crew">
+            <option value="">-- Не указан --</option>
+            {% for crew in crews %}
+                <option value="{{ crew.id }}" {% if staff.crew.id == crew.id %}selected{% endif %}>
+                    {{ crew.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Служба:</label>
+        <select name="service">
+            <option value="">-- Не указана --</option>
+            {% for service in services %}
+                <option value="{{ service.id }}" {% if staff.service.id == service.id %}selected{% endif %}>
+                    {{ service.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Дата рождения:</label>
+        <input type="date" name="birth_date" value="{{ staff.birth_date|default:'' }}">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label style="display: inline-block; width: 150px;">Дата найма:</label>
+        <input type="date" name="hire_date" value="{{ staff.hire_date|default:'' }}">
+    </div>
+
+    <button type="submit" class="btn">Сохранить</button>
+    <a href="{% url 'staff_list' %}" class="btn btn-danger">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}{% if airport %}Редактирование{% else %}Добавление{% endif %} аэропорта{% endblock %}
+
+{% block content %}
+<h1>{% if airport %}Редактирование{% else %}Добавление{% endif %} аэропорта</h1>
+
+<form method="post">
+    {% csrf_token %}
+    <div><label>Код аэропорта (3 буквы):</label> <input type="text" name="airport_code" value="{{ airport.airport_code|default:'' }}" maxlength="3" required></div>
+    <div><label>Название:</label> <input type="text" name="name" value="{{ airport.name|default:'' }}" required></div>
+    <div><label>ИНН:</label> <input type="text" name="inn" value="{{ airport.inn|default:'' }}" required></div>
+    <div><label>Город:</label> <input type="text" name="city" value="{{ airport.city|default:'' }}" required></div>
+    <div><label>Адрес:</label> <textarea name="address" rows="3">{{ airport.address|default:'' }}</textarea></div>
+    <button type="submit" class="btn">Сохранить</button>
+    <a href="{% url 'airport_list' %}" class="btn btn-danger">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Аэропорты{% endblock %}
+
+{% block content %}
+<h1>Список аэропортов</h1>
+
+<form method="get" class="search-form">
+    <input type="text" name="search" placeholder="Поиск по названию, городу или коду" value="{{ search_query }}">
+    <button type="submit">Найти</button>
+    {% if search_query %}
+        <a href="{% url 'airport_list' %}">Сбросить</a>
+    {% endif %}
+</form>
+
+<a href="{% url 'airport_create' %}" class="add-btn">Добавить аэропорт</a>
+
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort=airport_code&search={{ search_query }}" style="color: white;">Код</a></th>
+            <th><a href="?sort=name&search={{ search_query }}" style="color: white;">Название</a></th>
+            <th><a href="?sort=city&search={{ search_query }}" style="color: white;">Город</a></th>
+            <th>ИНН</th>
+            <th>Адрес</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for airport in page_obj %}
+        <tr>
+            <td>{{ airport.airport_code }}</td>
+            <td>{{ airport.name }}</td>
+            <td>{{ airport.city }}</td>
+            <td>{{ airport.inn }}</td>
+            <td>{{ airport.address|truncatechars:50 }}</td>
+            <td>
+                <a href="{% url 'airport_edit' airport.id %}" class="btn btn-warning">Изменить</a>
+                <a href="{% url 'airport_delete' airport.id %}" class="btn btn-danger">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Нет аэропортов</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1&search={{ search_query }}&sort={{ sort_by }}">Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&sort={{ sort_by }}">Предыдущая</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&sort={{ sort_by }}">Следующая</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}&search={{ search_query }}&sort={{ sort_by }}">Последняя</a>
+    {% endif %}
+</div>
+{% endblock %}

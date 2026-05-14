@@ -1,0 +1,85 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Добавление маршрута{% endblock %}
+
+{% block content %}
+<h1>Добавление маршрута</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 20px;">
+        <legend style="font-weight: bold;">Основная информация</legend>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Аэропорт вылета:</label>
+            {{ form.start_airport }}
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Аэропорт прилёта:</label>
+            {{ form.end_airport }}
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Самолёт:</label>
+            {{ form.airplane }}
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Время вылета:</label>
+            {{ form.departure_time }}
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Часы полёта:</label>
+            {{ form.flight_hours }}
+        </div>
+    </fieldset>
+
+    <fieldset style="border: 1px solid #ddd; padding: 15px;">
+        <legend style="font-weight: bold;">Пересадки</legend>
+        <p style="color: #666; margin-bottom: 15px;">Можно добавить несколько пересадок. Если пересадка не нужна, оставьте поля пустыми.</p>
+
+        {{ formset.management_form }}
+
+        {% for transit_form in formset %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; border-radius: 5px;">
+                <h3 style="margin: 0 0 10px 0; font-size: 16px;">Остановка {{ forloop.counter }}</h3>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="display: inline-block; width: 120px;">Аэропорт:</label>
+                    {{ transit_form.airport }}
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="display: inline-block; width: 120px;">Номер остановки:</label>
+                    {{ transit_form.stop_number }}
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="display: inline-block; width: 120px;">Время прилёта:</label>
+                    {{ transit_form.arrival_time }}
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="display: inline-block; width: 120px;">Время вылета:</label>
+                    {{ transit_form.departure_time }}
+                </div>
+
+                {% if transit_form.instance.pk %}
+                    <div style="margin-top: 8px;">
+                        <label style="display: inline-block; width: 120px;">Удалить:</label>
+                        {{ transit_form.DELETE }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </fieldset>
+
+    <div style="margin-top: 20px;">
+        <button type="submit" class="btn" style="padding: 10px 20px; font-size: 16px;">Сохранить маршрут</button>
+        <a href="{% url 'route_list' %}" class="btn btn-danger" style="padding: 10px 20px; text-decoration: none;">Отмена</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Маршруты{% endblock %}
+
+{% block content %}
+<h1>Список маршрутов</h1>
+
+<div class="filters">
+    <form method="get">
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Аэропорт вылета:</label>
+            <select name="airport">
+                <option value="">Все аэропорты</option>
+                {% for airport in airports %}
+                    <option value="{{ airport.airport_code }}" {% if airport_filter == airport.airport_code %}selected{% endif %}>
+                        {{ airport.airport_code }} - {{ airport.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Поиск по городу:</label>
+            <input type="text" name="search" placeholder="Например: Москва" value="{{ search }}">
+        </div>
+
+        <button type="submit" class="btn">Применить фильтр</button>
+        <a href="{% url 'route_list' %}" class="btn btn-danger">Сбросить</a>
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort=id&airport={{ airport_filter }}&search={{ search }}" style="color: white;">ID</a></th>
+            <th><a href="?sort=start&airport={{ airport_filter }}&search={{ search }}" style="color: white;">Откуда</a></th>
+            <th><a href="?sort=end&airport={{ airport_filter }}&search={{ search }}" style="color: white;">Куда</a></th>
+            <th>Самолёт</th>
+            <th><a href="?sort=time&airport={{ airport_filter }}&search={{ search }}" style="color: white;">Время вылета</a></th>
+            <th>Часы полёта</th>
+            <th>Общее время</th>
+            <th>Детали</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for route in page_obj %}
+        <tr>
+            <td>{{ route.id }}</td>
+            <td>{{ route.start_airport.airport_code }} ({{ route.start_airport.city }})</td>
+            <td>{{ route.end_airport.airport_code }} ({{ route.end_airport.city }})</td>
+            <td>{{ route.airplane.airplane_code }} - {{ route.airplane.model }}</td>
+            <td>{{ route.departure_time|time:"H:i" }}</td>
+            <td>{{ route.flight_hours }} ч</td>
+            <td>{{ route.total_actual_hours|default:"-" }} ч</td>
+            <td><a href="{% url 'route_detail' route.id %}">Подробнее</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center;">Нет маршрутов</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1&airport={{ airport_filter }}&search={{ search }}&sort={{ sort_by }}">Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}&airport={{ airport_filter }}&search={{ search }}&sort={{ sort_by }}">Предыдущая</a>
+    {% endif %}
+
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&airport={{ airport_filter }}&search={{ search }}&sort={{ sort_by }}">Следующая</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}&airport={{ airport_filter }}&search={{ search }}&sort={{ sort_by }}">Последняя</a>
+    {% endif %}
+</div>
+{% endblock %}

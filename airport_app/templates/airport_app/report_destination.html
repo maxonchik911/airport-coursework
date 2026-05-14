@@ -1,0 +1,55 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Маршруты по назначению{% endblock %}
+
+{% block content %}
+<h1>Маршруты по конечному пункту</h1>
+
+<div class="filters">
+    <form method="get">
+        <div style="margin-bottom: 10px;">
+            <label style="display: inline-block; width: 150px;">Аэропорт назначения:</label>
+            <select name="airport">
+                <option value="">Все аэропорты</option>
+                {% for airport in airports %}
+                    <option value="{{ airport.id }}">
+                        {{ airport.airport_code }} - {{ airport.name }} ({{ airport.city }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn">Показать</button>
+        <a href="{% url 'report_destination' %}" class="btn btn-danger">Сбросить</a>
+    </form>
+</div>
+
+{% if routes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Откуда</th>
+                <th>Куда</th>
+                <th>Самолёт</th>
+                <th>Время вылета</th>
+                <th>Часы полёта</th>
+                <th>Общее время</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for route in routes %}
+            <tr>
+                <td>{{ route.start_airport.airport_code }} ({{ route.start_airport.city }})</td>
+                <td>{{ route.end_airport.airport_code }} ({{ route.end_airport.city }})</td>
+                <td>{{ route.airplane.airplane_code }} - {{ route.airplane.model }}</td>
+                <td>{{ route.departure_time|time:"H:i" }}</td>
+                <td>{{ route.flight_hours }} ч</td>
+                <td>{{ route.total_actual_hours|default:route.flight_hours }} ч</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Всего маршрутов: {{ routes|length }}</strong></p>
+{% elif selected_airport %}
+    <p>Нет маршрутов в выбранный аэропорт.</p>
+{% endif %}
+{% endblock %}

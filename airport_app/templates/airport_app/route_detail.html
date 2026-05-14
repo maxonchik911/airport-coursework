@@ -1,0 +1,59 @@
+{% extends 'airport_app/base.html' %}
+
+{% block title %}Маршрут {{ route.id }}{% endblock %}
+
+{% block content %}
+<h1>Маршрут: {{ route.start_airport.airport_code }} → {{ route.end_airport.airport_code }}</h1>
+
+<div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+    <p><strong>Аэропорт вылета:</strong> {{ route.start_airport.name }} ({{ route.start_airport.city }})</p>
+    <p><strong>Аэропорт прилёта:</strong> {{ route.end_airport.name }} ({{ route.end_airport.city }})</p>
+    <p><strong>Самолёт:</strong> {{ route.airplane.model }} ({{ route.airplane.airplane_code }})</p>
+    <p><strong>Время вылета:</strong> {{ route.departure_time|time:"H:i" }}</p>
+    <p><strong>Прямой перелёт:</strong> {{ route.flight_hours }} ч</p>
+    <p><strong>Общее время в пути:</strong> {{ route.total_actual_hours|default:route.flight_hours }} ч</p>
+</div>
+
+<h2>Пересадки</h2>
+
+{% if transits %}
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Аэропорт</th>
+                <th>Город</th>
+                <th>Прилёт</th>
+                <th>Вылет</th>
+                <th>Время стоянки</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transit in transits %}
+            <tr>
+                <td>{{ transit.stop_number }}</td>
+                <td>{{ transit.airport.airport_code }}</td>
+                <td>{{ transit.airport.city }}</td>
+                <td>{{ transit.arrival_time|time:"H:i" }}</td>
+                <td>{{ transit.departure_time|time:"H:i" }}</td>
+                <td>
+                    {% with diff=transit.departure_time|time:"H:i"|add:"-"|add:transit.arrival_time|time:"H:i" %}
+                        {% if transit.departure_time and transit.arrival_time %}
+                            {{ transit.departure_time|time:"H:i" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    {% endwith %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Пересадок нет (прямой рейс).</p>
+{% endif %}
+
+<p style="margin-top: 20px;">
+    <a href="{% url 'route_list' %}" class="btn">← Назад к списку маршрутов</a>
+</p>
+{% endblock %}
